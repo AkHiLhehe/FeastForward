@@ -2,6 +2,18 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: FeastForward AWS Infrastructure
 
+Parameters:
+  NotificationOperatorEmail:
+    Type: String
+    Default: ''
+    Description: Optional demo operator email for generic activity messages (requires SNS confirmation).
+  ReminderScheduleState:
+    Type: String
+    Default: ENABLED
+    AllowedValues: [ENABLED, DISABLED]
+Conditions:
+  EnableOperatorEmail: !Not [!Equals [!Ref NotificationOperatorEmail, '']]
+
 Resources:
   FeastForwardUserPool:
     Type: AWS::Cognito::UserPool
@@ -41,12 +53,50 @@ Resources:
         Type: String
 
   DonationsTable:
-    Type: AWS::Serverless::SimpleTable
+    Type: AWS::DynamoDB::Table
     Properties:
       TableName: FeastForward-Donations
-      PrimaryKey:
-        Name: donation_id
-        Type: String
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: donation_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: donation_id
+          KeyType: HASH
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+
+  NotificationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: FeastForward-Notifications
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: organisation_id
+          AttributeType: S
+        - AttributeName: notification_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: organisation_id
+          KeyType: HASH
+        - AttributeName: notification_id
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  NotificationOperatorTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: FeastForward activity
+
+  NotificationOperatorSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: EnableOperatorEmail
+    Properties:
+      Protocol: email
+      Endpoint: !Ref NotificationOperatorEmail
+      TopicArn: !Ref NotificationOperatorTopic
 
   FeastForwardHttpApi:
     Type: AWS::Serverless::HttpApi
@@ -94,6 +144,7 @@ Resources:
           ORGANISATIONS_TABLE: !Ref OrganisationsTable
           DONATIONS_TABLE: !Ref DonationsTable
           AUTH_MODE: cognito
+          NOTIFICATIONS_TABLE: !Ref NotificationsTable
           BEDROCK_ENABLED: 'true'
           BEDROCK_MODEL_ID: 'apac.amazon.nova-lite-v1:0'
           COGNITO_ISSUER: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${FeastForwardUserPool}'
@@ -116,6 +167,12 @@ Resources:
             TableName: !Ref OrganisationsTable
         - DynamoDBCrudPolicy:
             TableName: !Ref DonationsTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:Query
+                - dynamodb:UpdateItem
+              Resource: !GetAtt NotificationsTable.Arn
       Events:
         AiDraft:
           Type: HttpApi
@@ -155,7 +212,68 @@ Resources:
             Auth:
               Authorizer: NONE
 
+  NotificationWorker:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: notification_worker.handler
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 60
+      Environment:
+        Variables:
+          NOTIFICATIONS_TABLE: !Ref NotificationsTable
+          DONATIONS_TABLE: !Ref DonationsTable
+          ORGANISATIONS_TABLE: !Ref OrganisationsTable
+          OPERATOR_TOPIC: !Ref NotificationOperatorTopic
+          OPERATOR_EMAIL_ENABLED: !If [EnableOperatorEmail, 'true', 'false']
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:PutItem
+              Resource: !GetAtt NotificationsTable.Arn
+            - Effect: Allow
+              Action:
+                - dynamodb:Scan
+                - dynamodb:GetItem
+              Resource:
+                - !GetAtt DonationsTable.Arn
+                - !GetAtt OrganisationsTable.Arn
+            - Effect: Allow
+              Action:
+                - dynamodb:DescribeStream
+                - dynamodb:GetRecords
+                - dynamodb:GetShardIterator
+                - dynamodb:ListStreams
+              Resource: !GetAtt DonationsTable.StreamArn
+            - Effect: Allow
+              Action: sns:Publish
+              Resource: !Ref NotificationOperatorTopic
+      Events:
+        DonationChanges:
+          Type: DynamoDB
+          Properties:
+            Stream: !GetAtt DonationsTable.StreamArn
+            StartingPosition: TRIM_HORIZON
+            BatchSize: 5
+            FunctionResponseTypes: [ReportBatchItemFailures]
+            MaximumRetryAttempts: 3
+            MaximumRecordAgeInSeconds: 3600
+        DeadlineChecks:
+          Type: Schedule
+          Properties:
+            Schedule: rate(5 minutes)
+            State: !Ref ReminderScheduleState
+
 Outputs:
+  NotificationsTableName:
+    Value: !Ref NotificationsTable
+  NotificationWorkerName:
+    Value: !Ref NotificationWorker
+  NotificationOperatorTopicArn:
+    Value: !Ref NotificationOperatorTopic
   UserPoolId:
     Value: !Ref FeastForwardUserPool
   UserPoolClientId:

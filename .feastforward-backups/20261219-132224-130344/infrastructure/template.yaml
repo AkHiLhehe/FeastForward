@@ -1,0 +1,170 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: FeastForward AWS Infrastructure
+
+Resources:
+  FeastForwardUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: FeastForward-Users
+      UserPoolTier: LITE
+      UsernameAttributes:
+        - email
+      AutoVerifiedAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+
+  FeastForwardUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: FeastForward-Web
+      UserPoolId: !Ref FeastForwardUserPool
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+
+  OrganisationsTable:
+    Type: AWS::Serverless::SimpleTable
+    Properties:
+      TableName: FeastForward-Organisations
+      PrimaryKey:
+        Name: organisation_id
+        Type: String
+
+  DonationsTable:
+    Type: AWS::Serverless::SimpleTable
+    Properties:
+      TableName: FeastForward-Donations
+      PrimaryKey:
+        Name: donation_id
+        Type: String
+
+  FeastForwardHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      CorsConfiguration:
+        AllowOrigins:
+          - http://localhost:5173
+          - http://127.0.0.1:5173
+        AllowHeaders:
+          - Authorization
+          - Content-Type
+          - X-Organisation-ID
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        MaxAge: 300
+      Auth:
+        DefaultAuthorizer: CognitoJwtAuthorizer
+        Authorizers:
+          CognitoJwtAuthorizer:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${FeastForwardUserPool}'
+              audience:
+                - !Ref FeastForwardUserPoolClient
+            AuthorizationScopes:
+              - aws.cognito.signin.user.admin
+
+  FeastForwardFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: FeastForward-API
+      CodeUri: ../backend/
+      Handler: handler.lambda_handler
+      Runtime: python3.12
+      Architectures:
+        - arm64
+      MemorySize: 512
+      Timeout: 30
+      Environment:
+        Variables:
+          STORAGE_BACKEND: dynamodb
+          ORGANISATIONS_TABLE: !Ref OrganisationsTable
+          DONATIONS_TABLE: !Ref DonationsTable
+          AUTH_MODE: cognito
+          BEDROCK_ENABLED: 'true'
+          BEDROCK_MODEL_ID: 'apac.amazon.nova-lite-v1:0'
+          COGNITO_ISSUER: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${FeastForwardUserPool}'
+          COGNITO_CLIENT_ID: !Ref FeastForwardUserPoolClient
+          CORS_ORIGINS: 'http://localhost:5173,http://127.0.0.1:5173'
+      Policies:
+        - Statement:
+            - Sid: InvokeFeastForwardNovaProfile
+              Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/apac.amazon.nova-lite-v1:0'
+            - Sid: InvokeNovaOnlyThroughProfile
+              Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub 'arn:${AWS::Partition}:bedrock:*::foundation-model/amazon.nova-lite-v1:0'
+              Condition:
+                StringEquals:
+                  bedrock:InferenceProfileArn: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/apac.amazon.nova-lite-v1:0'
+        - DynamoDBCrudPolicy:
+            TableName: !Ref OrganisationsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DonationsTable
+      Events:
+        AiDraft:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FeastForwardHttpApi
+            Path: /ai/draft
+            Method: POST
+            RouteSettings:
+              ThrottlingBurstLimit: 2
+              ThrottlingRateLimit: 1
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FeastForwardHttpApi
+            Path: /health
+            Method: GET
+            Auth:
+              Authorizer: NONE
+        Root:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FeastForwardHttpApi
+            Path: /
+            Method: ANY
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FeastForwardHttpApi
+            Path: /{proxy+}
+            Method: ANY
+        Preflight:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FeastForwardHttpApi
+            Path: /{proxy+}
+            Method: OPTIONS
+            Auth:
+              Authorizer: NONE
+
+Outputs:
+  UserPoolId:
+    Value: !Ref FeastForwardUserPool
+  UserPoolClientId:
+    Value: !Ref FeastForwardUserPoolClient
+  OrganisationsTableName:
+    Value: !Ref OrganisationsTable
+  DonationsTableName:
+    Value: !Ref DonationsTable
+  LambdaFunctionName:
+    Value: !Ref FeastForwardFunction
+  ApiUrl:
+    Value: !Sub 'https://${FeastForwardHttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
