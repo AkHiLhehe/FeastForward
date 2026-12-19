@@ -43,3 +43,12 @@ export function quickDraft(text){
   else if(/\b(?:vegetarian|veg)\b/i.test(text))output.food_type='VEGETARIAN';
   return output;
 }
+// Explain which local eligibility criteria are not met.
+export function compatibilityReasons(d,p,now=Date.now()){
+  const reasons=[],km=distanceKm(d,p);
+  if(Number(p.capacity)<Number(d.servings))reasons.push('Requires '+d.servings+' servings capacity; your limit is '+(p.capacity??'not set')+'.');
+  if(!(p.accepted_food_types||[]).map(x=>x.toUpperCase()).includes(d.food_type))reasons.push(foodLabel(d.food_type)+' is not an accepted food category.');
+  if(km===null||km>Number(p.collection_radius))reasons.push('Pickup is outside your '+(p.collection_radius??'saved')+' km collection radius.');
+  if(p.available_until&&new Date(p.available_until).getTime()<=now)reasons.push('Your availability has ended.');
+  return reasons;
+}

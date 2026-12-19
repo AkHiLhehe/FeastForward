@@ -28,6 +28,7 @@ class DonationBase(BaseModel):
     servings: int = Field(..., gt=0)
 
     city: str = Field(..., min_length=2, max_length=100)
+    address: str = Field(default="", max_length=300)
     latitude: float = Field(..., ge=-90, le=90)
     longitude: float = Field(..., ge=-180, le=180)
 

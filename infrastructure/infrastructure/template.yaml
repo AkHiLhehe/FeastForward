@@ -56,6 +56,7 @@ Resources:
         AllowOrigins:
           - http://localhost:5173
           - http://127.0.0.1:5173
+          - https://production.dzfct2jzl5dar.amplifyapp.com
         AllowHeaders:
           - Authorization
           - Content-Type
@@ -96,7 +97,7 @@ Resources:
           AUTH_MODE: cognito
           COGNITO_ISSUER: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${FeastForwardUserPool}'
           COGNITO_CLIENT_ID: !Ref FeastForwardUserPoolClient
-          CORS_ORIGINS: 'http://localhost:5173,http://127.0.0.1:5173'
+          CORS_ORIGINS: 'http://localhost:5173,http://127.0.0.1:5173,https://production.dzfct2jzl5dar.amplifyapp.com'
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref OrganisationsTable

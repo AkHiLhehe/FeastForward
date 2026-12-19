@@ -1,0 +1,24 @@
+.winterWorkspace{display:grid;gap:22px;color:#17392e}
+.winterHero{position:relative;overflow:hidden;border-radius:24px;display:grid;grid-template-columns:1.2fr .8fr;min-height:280px;background:#173e35;color:#fff}
+.winterHero>div{padding:36px;z-index:1;background:linear-gradient(125deg,#123c32,#254f42)}
+.winterHero img{width:100%;height:100%;object-fit:cover;min-height:280px}
+.winterEyebrow{color:#edd19a;letter-spacing:.15em;font-size:.75rem;font-weight:700}
+.winterHero h2{font-size:clamp(2rem,4vw,3.4rem);line-height:1.04;margin:12px 0;color:#fff;letter-spacing:-.04em}
+.winterHero p:not(.winterEyebrow){max-width:38ch;color:#e0ebe4;line-height:1.5}
+.winterCTA{background:#f7dfa9;color:#173e35;font-weight:700;padding:12px 18px;border:0;border-radius:12px;cursor:pointer;margin-top:12px}
+.winterControls,.winterSectionTitle,.winterSelect{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.winterControls h2,.winterSectionTitle h2,.winterMatch h2,.winterEvents h2{margin:0 0 6px;font-size:1.35rem}
+.winterControls p{margin:0;max-width:65ch}
+.winterToggle{display:flex;flex-wrap:wrap;gap:6px}
+.winterToggle button{font:inherit;font-size:.85rem;border:1px solid #bccfc7;border-radius:9px;padding:9px 12px;background:#fff;color:#17392e;cursor:pointer}
+.winterToggle button.active{background:#173e35;color:white}
+.winterWeather{background:#eaf2f4;border:1px solid #cfdee2;border-radius:16px;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px;color:#173b43}
+.winterWeather span{font-size:.7rem;font-weight:700;letter-spacing:.08em;display:block}.winterWeather strong{font-size:3rem;display:block;line-height:1.2}
+.winterWeather p{margin:5px 0;font-size:.88rem}.winterWeather a{font-size:.75rem;color:#245b6b;text-decoration:underline}
+.winterMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.winterMetrics .panel{display:flex;flex-direction:column;gap:6px;padding:20px}.winterMetrics strong{font-size:1.9rem;color:#1d5948}.winterMetrics span{font-size:.85rem;color:#536d61}
+.winterMatch,.winterEvents{padding:24px}.winterSelect .field{flex:1;min-width:180px}.winterSelect .primary{align-self:end;margin-bottom:4px}
+.winterRank{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #dce6df;padding:16px 0;gap:12px}.winterRank h3{margin:4px 0}.winterRank p,.winterRank small,.winterRank span{font-size:.82rem;color:#536d61;margin:3px 0}.winterRank>div:last-child{text-align:right}.winterRank strong{display:block;font-size:1.6rem;color:#1c6551}.winterRank span{white-space:nowrap}
+.winterEvents>div{display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid #dce6df}.winterEvents time{font-weight:700;color:#70551e;background:#fff1ce;padding:8px;border-radius:8px}.winterEvents button{margin-top:10px}
+.landing .heroKicker{background:#f4dfb4;color:#204637}.landing .heroShade{background:linear-gradient(180deg,rgba(12,39,32,.1),rgba(11,44,36,.88))}
+@media(max-width:760px){.winterHero{grid-template-columns:1fr}.winterHero>div{padding:24px}.winterHero img{height:150px;min-height:0}.winterMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.winterWeather{grid-template-columns:1fr}.winterMatch,.winterEvents{padding:16px}}
+@media(min-width:761px){.sidebar nav{min-height:0;overflow-y:auto;scrollbar-width:thin}.sidebar .sideBottom{flex-shrink:0}}

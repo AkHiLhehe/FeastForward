@@ -15,6 +15,7 @@ class OrganisationCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
     role: OrganisationRole
     city: str = Field(..., min_length=2, max_length=100)
+    address: str = Field(default="", max_length=300)
 
     latitude: float = Field(..., ge=-90, le=90)
     longitude: float = Field(..., ge=-180, le=180)
@@ -24,11 +25,15 @@ class OrganisationCreate(BaseModel):
     collection_radius: Optional[float] = Field(default=None, gt=0)
     accepted_food_types: list[str] = Field(default_factory=list)
     available_until: Optional[datetime] = None
+    winter_relief: bool = False
 
     @model_validator(mode="after")
     def validate_ngo_details(self):
         if self.available_until is not None and self.available_until.utcoffset() is None:
             raise ValueError("Availability must include timezone information")
+
+        if self.role != OrganisationRole.NGO and self.winter_relief:
+            raise ValueError("Winter relief participation is for NGOs only")
 
         if self.role == OrganisationRole.NGO:
             if self.capacity is None:

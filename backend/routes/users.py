@@ -74,3 +74,29 @@ def get_profile(
     organisation_id: UUID = Header(..., alias="X-Organisation-ID"),
 ):
     return get_organisation(organisation_id)
+
+@profile_router.post("/profile", response_model=Organisation)
+def update_profile(data: OrganisationCreate, request: Request,
+                   organisation_id: UUID = Header(..., alias="X-Organisation-ID")):
+    """Update preferences for the authenticated identity only; preserve role and IDs."""
+    existing = get_organisation(organisation_id)
+    sub = getattr(request.state, "cognito_sub", None)
+    if sub is not None and (
+        existing.user_id != sub
+        or str(existing.organisation_id) != getattr(request.state, "organisation_id", None)
+    ):
+        raise HTTPException(status_code=403, detail="You cannot edit another organisation")
+    if existing.role != data.role:
+        raise HTTPException(status_code=422, detail="Organisation role cannot be changed")
+    if data.role == OrganisationRole.NGO:
+        valid = {"VEGETARIAN", "NON_VEGETARIAN", "VEGAN", "OTHER"}
+        if any(food not in valid for food in data.accepted_food_types):
+            raise HTTPException(status_code=422, detail="Unknown accepted food category")
+    updated = Organisation(
+        **data.model_dump(),
+        organisation_id=existing.organisation_id,
+        user_id=existing.user_id,
+        created_at=existing.created_at,
+    )
+    return store.save_organisation(updated)
+
