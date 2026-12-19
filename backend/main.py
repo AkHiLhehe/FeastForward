@@ -10,6 +10,7 @@ from routes.donations import (
     stats_router,
 )
 from routes.users import router as organisations_router, profile_router
+from routes.ai_draft import router as ai_draft_router
 
 app = FastAPI(
     title="FeastForward API",
@@ -40,6 +41,7 @@ app.include_router(pickups_router)
 app.include_router(stats_router)
 app.include_router(organisations_router)
 app.include_router(profile_router)
+app.include_router(ai_draft_router)
 
 
 @app.get("/")

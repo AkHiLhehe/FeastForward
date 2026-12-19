@@ -1,10 +1,10 @@
-# FeastForward Web
+# FeastForward Web — Redesigned frontend
 
 React + Vite, connected to the existing FastAPI, API Gateway, DynamoDB and Cognito deployment. No additional backend resources are provisioned.
 
 ## Local setup
 
-Use Node.js 20 or later. Run from the FeastForward project root with AWS CLI authenticated:
+Use Node.js 20 or later. If you already have a working `frontend/.env`, keep it unchanged and run `npm ci` and `npm run dev` inside the frontend folder. Only if no .env exists, run from the FeastForward project root with AWS CLI authenticated:
 
 ```bash
 CLIENT_ID=$(aws cloudformation describe-stacks --stack-name feastforward --region ap-south-1 --query "Stacks[0].Outputs[?OutputKey=='UserPoolClientId'].OutputValue" --output text)
@@ -25,3 +25,15 @@ Go to http://localhost:5173. The Vite port is intentionally fixed to match the c
 - The production build is `npm run build`. Before deploying it to Amplify Hosting, add the actual Amplify HTTPS origin to the API Gateway CORS AllowOrigins and Lambda CORS_ORIGINS settings in the SAM template.
 
 The matching scores displayed as /100 are the backend's normalized scores multiplied by 100. The NGO available list is filtered by city; actual eligibility and atomic claims are enforced by the API. Impact statistics are platform-wide.
+
+
+## What's new
+
+- Responsive cream and forest-green landing page, with an original generated community-kitchen photograph (public/community-kitchen.webp).
+- Role-specific overview, guided three-step donation publishing, searchable listings, pickup countdowns, match score breakdowns and progress timelines.
+- Quick draft extracts clearly stated food names, categories and servings using local rules; it is not an AI or Bedrock feature. Confirm all details, preparation time and pickup deadline manually.
+- NGO compatibility filtering uses approximate straight-line distance and registered profile data. The API determines final eligibility.
+- Impact totals are based on reported servings and loaded records, not estimated people or carbon savings.
+- The existing deployed backend and authentication configuration are unchanged. No extra AWS resources or credentials required.
+
+The production build was checked, and donor interface workflows were exercised using simulated API responses. The live AWS interaction should be smoke-tested using your own existing account.

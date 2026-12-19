@@ -94,15 +94,38 @@ Resources:
           ORGANISATIONS_TABLE: !Ref OrganisationsTable
           DONATIONS_TABLE: !Ref DonationsTable
           AUTH_MODE: cognito
+          BEDROCK_ENABLED: 'true'
+          BEDROCK_MODEL_ID: 'apac.amazon.nova-lite-v1:0'
           COGNITO_ISSUER: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${FeastForwardUserPool}'
           COGNITO_CLIENT_ID: !Ref FeastForwardUserPoolClient
           CORS_ORIGINS: 'http://localhost:5173,http://127.0.0.1:5173'
       Policies:
+        - Statement:
+            - Sid: InvokeFeastForwardNovaProfile
+              Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/apac.amazon.nova-lite-v1:0'
+            - Sid: InvokeNovaOnlyThroughProfile
+              Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub 'arn:${AWS::Partition}:bedrock:*::foundation-model/amazon.nova-lite-v1:0'
+              Condition:
+                StringEquals:
+                  bedrock:InferenceProfileArn: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/apac.amazon.nova-lite-v1:0'
         - DynamoDBCrudPolicy:
             TableName: !Ref OrganisationsTable
         - DynamoDBCrudPolicy:
             TableName: !Ref DonationsTable
       Events:
+        AiDraft:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FeastForwardHttpApi
+            Path: /ai/draft
+            Method: POST
+            RouteSettings:
+              ThrottlingBurstLimit: 2
+              ThrottlingRateLimit: 1
         Health:
           Type: HttpApi
           Properties:
