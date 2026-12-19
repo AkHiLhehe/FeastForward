@@ -28,6 +28,14 @@ class ForecastTests(unittest.TestCase):
         result=make_forecast(demo_history(TODAY),TODAY,source="demo")
         self.assertEqual(result["status"],"forecast_ready");self.assertEqual(result["source"],"demo")
         self.assertEqual(len(result["forecast"]),7)
+        expected_dates = [
+            (TODAY + timedelta(days=i)).isoformat()
+            for i in range(1, 8)
+        ]
+        self.assertEqual(
+            [item["date"] for item in result["forecast"]],
+            expected_dates
+        )
         self.assertEqual(result["total_forecast"],sum(x["servings"] for x in result["forecast"]))
         for x in result["forecast"]:
             self.assertLessEqual(x["lower"],x["servings"]);self.assertGreaterEqual(x["upper"],x["servings"])

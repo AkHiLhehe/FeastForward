@@ -95,7 +95,7 @@ def make_forecast(history, today, today_servings=0, source="live", truncated=Fal
     held_base=mean(evaluate(trainval,holdout,"rolling_mean"))
     # Absolute error bands from prior validation windows: descriptive, not calibrated probabilities.
     band=quantile(residuals[chosen],.8)
-    dates=[today+timedelta(days=i) for i in range(HORIZON)]
+    dates=[today+timedelta(days=i) for i in range(1,HORIZON+1)]
     predictions=predict(history,dates,chosen)
     rows=[{"date":d.isoformat(),"servings":round(p),"lower":max(0,int(p-band)),
             "upper":ceil(p+band)} for d,p in zip(dates,predictions)]
