@@ -13,3 +13,6 @@ dist/
 .vscode/
 .idea/
 Thumbs.db
+x.txt
+install.sh
+install.sh.sig

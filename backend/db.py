@@ -1,1 +1,0 @@
-"""DynamoDB table/client initialisation."""

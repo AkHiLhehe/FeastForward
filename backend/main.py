@@ -1,6 +1,7 @@
 import os
 
 from fastapi import FastAPI
+from auth import CognitoIdentityMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 
 from routes.donations import (
@@ -25,6 +26,7 @@ origins = [
     ).split(",")
     if origin.strip()
 ]
+app.add_middleware(CognitoIdentityMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,

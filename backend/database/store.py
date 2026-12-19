@@ -1,6 +1,6 @@
 import json
 import sqlite3
-
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -522,4 +522,9 @@ class LocalStore:
 
 
 # Shared local database instance
-store = LocalStore()
+if os.getenv("STORAGE_BACKEND", "sqlite") == "dynamodb":
+    from database.dynamodb_store import DynamoDBStore
+
+    store = DynamoDBStore()
+else:
+    store = LocalStore()

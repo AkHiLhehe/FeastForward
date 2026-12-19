@@ -1,11 +1,7 @@
-"""Local-development organisation and profile routes.
-
-X-Organisation-ID identifies a demo account; it is NOT authentication.
-Replace this with verified Cognito identity before public deployment.
-"""
+"""Organisation registration and profile routes for demo and Cognito modes."""
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Request
 from database.store import store
 from models.organisation import Organisation, OrganisationCreate, OrganisationRole
 
@@ -14,13 +10,44 @@ profile_router = APIRouter(tags=["Profile"])
 
 
 @router.post("", response_model=Organisation, status_code=201)
-def create_organisation(data: OrganisationCreate):
-    # Temporary local identity; Cognito subject replaces this in Phase 2/3.
+def create_organisation(data: OrganisationCreate, request: Request):
+    # Local demo mode remains available for the existing SQLite tests.
+    sub = getattr(request.state, "cognito_sub", None)
+    if sub is None:
+        organisation = Organisation(
+            **data.model_dump(),
+            user_id=f"local-{uuid4()}",
+        )
+        return store.save_organisation(organisation)
+
+    # Both fields come from verified JWT claims, never from request JSON.
     organisation = Organisation(
         **data.model_dump(),
-        user_id=f"local-{uuid4()}",
+        organisation_id=UUID(request.state.organisation_id),
+        user_id=sub,
     )
-    return store.save_organisation(organisation)
+
+    # Create once per identity. Concurrent registration cannot switch roles.
+    from botocore.exceptions import ClientError
+    try:
+        store.organisations.put_item(
+            Item={
+                "organisation_id": str(organisation.organisation_id),
+                "user_id": sub,
+                "role": organisation.role.value,
+                "city": organisation.city,
+                "document": organisation.model_dump_json(),
+            },
+            ConditionExpression="attribute_not_exists(organisation_id)",
+        )
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            raise HTTPException(
+                status_code=409,
+                detail="An organisation is already registered; use /profile",
+            ) from exc
+        raise
+    return organisation
 
 
 @router.get("", response_model=list[Organisation])
