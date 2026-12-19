@@ -1,4 +1,3 @@
-
 from datetime import datetime, timezone
 from enum import Enum
 from uuid import UUID, uuid4
@@ -23,7 +22,7 @@ class DonationStatus(str, Enum):
     EXPIRED = "EXPIRED"
 
 
-class DonationCreate(BaseModel):
+class DonationBase(BaseModel):
     food_name: str = Field(..., min_length=2, max_length=100)
     food_type: FoodType
     servings: int = Field(..., gt=0)
@@ -37,28 +36,28 @@ class DonationCreate(BaseModel):
     storage_details: str = Field(..., min_length=3, max_length=500)
 
     @model_validator(mode="after")
-    def validate_deadline(self):
-        now = datetime.now(timezone.utc)
-
+    def validate_timestamps(self):
         prepared = self.prepared_at
         deadline = self.pickup_deadline
-
-        if prepared.tzinfo is None or deadline.tzinfo is None:
+        if prepared.utcoffset() is None or deadline.utcoffset() is None:
             raise ValueError("Timestamps must include timezone information")
-
-        if prepared > now:
-            raise ValueError("Preparation time cannot be in the future")
-
-        if deadline <= now:
-            raise ValueError("Pickup deadline must be in the future")
-
         if deadline <= prepared:
             raise ValueError("Pickup deadline must be after preparation time")
-
         return self
 
 
-class Donation(DonationCreate):
+class DonationCreate(DonationBase):
+    @model_validator(mode="after")
+    def validate_creation_time(self):
+        now = datetime.now(timezone.utc)
+        if self.prepared_at > now:
+            raise ValueError("Preparation time cannot be in the future")
+        if self.pickup_deadline <= now:
+            raise ValueError("Pickup deadline must be in the future")
+        return self
+
+
+class Donation(DonationBase):
     donation_id: UUID = Field(default_factory=uuid4)
     donor_id: UUID
 

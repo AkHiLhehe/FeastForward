@@ -1,4 +1,3 @@
-
 """Donation route handlers: create, list, detail, matches and status."""
 
 from fastapi import APIRouter, Header, HTTPException, Query
@@ -74,7 +73,8 @@ def list_donations(
                 )
 
             return donation_service.list_donor_donations(
-                donor_id=organisation_id
+                donor_id=organisation_id,
+                limit=limit
             )
 
         return donation_service.list_available_donations(

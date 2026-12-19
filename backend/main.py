@@ -1,37 +1,50 @@
+import os
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from routes.donations import (
     router as donations_router,
     pickups_router,
-    stats_router
+    stats_router,
 )
-
+from routes.users import router as organisations_router, profile_router
 
 app = FastAPI(
     title="FeastForward API",
-    description="Food redistribution platform connecting food donors with NGOs.",
-    version="1.0.0"
+    description="Food redistribution platform connecting donors and NGOs.",
+    version="1.1.0",
 )
 
+# Explicit origins for local React/Vite development.
+origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if origin.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Organisation-ID", "Authorization"],
+)
 
-# Register API routers
 app.include_router(donations_router)
 app.include_router(pickups_router)
 app.include_router(stats_router)
+app.include_router(organisations_router)
+app.include_router(profile_router)
 
 
 @app.get("/")
 def home():
-    return {
-        "message": "Welcome to FeastForward API",
-        "status": "running"
-    }
+    return {"message": "Welcome to FeastForward API", "status": "running"}
 
 
 @app.get("/health")
 def health_check():
-    return {
-        "status": "healthy",
-        "service": "FeastForward Backend"
-    }
+    return {"status": "healthy", "service": "FeastForward Backend"}

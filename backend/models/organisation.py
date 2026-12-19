@@ -1,4 +1,3 @@
-
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Optional
@@ -28,6 +27,9 @@ class OrganisationCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_ngo_details(self):
+        if self.available_until is not None and self.available_until.utcoffset() is None:
+            raise ValueError("Availability must include timezone information")
+
         if self.role == OrganisationRole.NGO:
             if self.capacity is None:
                 raise ValueError("NGO capacity is required")

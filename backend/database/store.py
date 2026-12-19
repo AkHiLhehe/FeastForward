@@ -1,4 +1,3 @@
-
 import json
 import sqlite3
 
@@ -353,6 +352,9 @@ class LocalStore:
             # 4. Validate the requested state transition.
             if new_status == DonationStatus.COLLECTED:
 
+                if donation.pickup_deadline <= datetime.now(timezone.utc):
+                    raise ValueError("Pickup deadline has passed")
+
                 if donation.status != DonationStatus.CLAIMED:
                     raise ValueError(
                         "Only CLAIMED donations can be marked COLLECTED"
@@ -482,7 +484,9 @@ class LocalStore:
         self,
         city: Optional[str] = None,
         status: Optional[DonationStatus] = None,
-        limit: int = 50
+        limit: int = 50,
+        donor_id: Optional[str] = None,
+        unexpired_only: bool = False
     ) -> list[Donation]:
 
         query = "SELECT document FROM donations WHERE 1=1"
@@ -496,7 +500,16 @@ class LocalStore:
             query += " AND status = ?"
             params.append(status.value)
 
-        query += " ORDER BY created_at DESC LIMIT ?"
+        if donor_id is not None:
+            query += " AND donor_id = ?"
+            params.append(donor_id)
+
+        if unexpired_only:
+            # julianday supports old records with different UTC offsets.
+            query += " AND julianday(pickup_deadline) > julianday(?)"
+            params.append(datetime.now(timezone.utc).isoformat())
+
+        query += " ORDER BY julianday(created_at) DESC LIMIT ?"
         params.append(limit)
 
         with self.get_connection() as conn:

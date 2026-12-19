@@ -1,4 +1,3 @@
-
 """Donation lifecycle and persistence operations.
 
 Implement DynamoDB access here. Claims must use a conditional update
@@ -191,28 +190,19 @@ class DonationService:
         if limit < 1 or limit > 100:
             raise ValueError("Limit must be between 1 and 100")
 
-        donations = store.list_donations(
+        return store.list_donations(
             city=city,
             status=DonationStatus.AVAILABLE,
-            limit=100
+            limit=limit,
+            unexpired_only=True
         )
-
-        now = datetime.now(timezone.utc)
-
-        # Never expose expired donations as available.
-        available = [
-            donation
-            for donation in donations
-            if donation.pickup_deadline > now
-        ]
-
-        return available[:limit]
 
     # ---------------- DONOR HISTORY ----------------
 
     @staticmethod
     def list_donor_donations(
-        donor_id: str
+        donor_id: str,
+        limit: int = 50
     ) -> list[Donation]:
 
         organisation = store.get_organisation(donor_id)
@@ -225,13 +215,10 @@ class DonationService:
                 "Only donors can access donor history"
             )
 
-        donations = store.list_donations(limit=100)
-
-        return [
-            donation
-            for donation in donations
-            if donation.donor_id == organisation.organisation_id
-        ]
+        return store.list_donations(
+            donor_id=str(organisation.organisation_id),
+            limit=limit
+        )
 
 
 # Shared service instance
