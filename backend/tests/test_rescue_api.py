@@ -102,6 +102,29 @@ def test_overview_returns_donor_donations(setup_api):
     assert data["donations"][0]["donation_id"] == str(donation.donation_id)
     assert data["donations"][0]["servings"] == 100
     assert data["mode"] == "recommendation_only"
+def test_overview_limits_donations_and_reports_truncation(
+    setup_api, monkeypatch
+):
+    client, donor, ngo, donation = setup_api
+
+    donations = [
+        make_donation(donor.organisation_id)
+        for _ in range(101)
+    ]
+
+    monkeypatch.setattr(
+        store_module.store,
+        "list_donations",
+        lambda **kwargs: donations,
+    )
+
+    response = client.get("/rescue/overview")
+
+    assert response.status_code == 200
+
+    data = response.json()
+    assert len(data["donations"]) == 100
+    assert data["truncated"] is True
 
 
 def test_plan_returns_recommendation(setup_api):

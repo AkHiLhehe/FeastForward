@@ -24,6 +24,7 @@ class RescueAllocation(BaseModel):
     distance_km: float = Field(ge=0)
     eta_minutes: int = Field(ge=0)
     remaining_capacity: int = Field(ge=0)
+    winter_relief: bool = False
 
 
 class RescueExclusion(BaseModel):
@@ -63,4 +64,5 @@ class RescueOverviewResponse(BaseModel):
     donations: list[RescueDonationOverview]
     generated_at: datetime
     data_complete: bool
+    truncated: bool = False
     assumptions: list[str]

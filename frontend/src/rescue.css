@@ -156,6 +156,17 @@
     gap: 6px;
 }
 
+.winter-relief-badge {
+    display: inline-block;
+    width: fit-content;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #fff3d6;
+    color: #8a5a00;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
 .rescue-allocation-row>div:last-child {
     align-items: flex-end;
     color: var(--muted);

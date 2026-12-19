@@ -121,6 +121,12 @@ export default function RescueWorkspace({ call }) {
                     Confirm availability before making arrangements.
                 </p>
             </div>
+            {overview?.truncated && (
+                <div className="alert" role="status">
+                    Showing the first 100 active donations. Refresh or review
+                    your donation list to check the remaining records.
+                </div>
+            )}
 
             {!donations.length ? (
                 <div className="empty">
@@ -245,6 +251,11 @@ export default function RescueWorkspace({ call }) {
                                         <strong>{item.ngo_name}</strong>
                                         <span>
                                             {formatNumber(item.servings)} servings
+                                            {item.winter_relief && (
+                                                <span className="winter-relief-badge">
+                                                    Winter Relief
+                                                </span>
+                                            )}
                                         </span>
                                     </div>
 

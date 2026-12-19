@@ -195,7 +195,9 @@ def build_rescue_plan(
             "ngo_name": ngo.name,
             "distance": distance,
             "eta": eta_minutes,
-            "capacity": remaining_capacity
+            "capacity": remaining_capacity,
+            "winter_relief": ngo.winter_relief
+
         })
 
     eligible.sort(
@@ -224,7 +226,8 @@ def build_rescue_plan(
             servings=allocated,
             distance_km=round(item["distance"], 2),
             eta_minutes=item["eta"],
-            remaining_capacity=item["capacity"]
+            remaining_capacity=item["capacity"],
+            winter_relief=item["winter_relief"]
         ))
 
         remaining_servings -= allocated

@@ -114,6 +114,7 @@ def overview(request: Request):
         donations=donations,
         generated_at=now,
         data_complete=data_complete,
+        truncated=truncated,
         assumptions=assumptions
     )
 
