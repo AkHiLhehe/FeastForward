@@ -66,6 +66,24 @@ Resources:
       StreamSpecification:
         StreamViewType: NEW_AND_OLD_IMAGES
 
+  PickupContactsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: donation_id
+          AttributeType: S
+        - AttributeName: organisation_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: donation_id
+          KeyType: HASH
+        - AttributeName: organisation_id
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
   NotificationsTable:
     Type: AWS::DynamoDB::Table
     Properties:
@@ -145,6 +163,7 @@ Resources:
           ORGANISATIONS_TABLE: !Ref OrganisationsTable
           DONATIONS_TABLE: !Ref DonationsTable
           AUTH_MODE: cognito
+          CONTACTS_TABLE: !Ref PickupContactsTable
           NOTIFICATIONS_TABLE: !Ref NotificationsTable
           BEDROCK_ENABLED: 'true'
           BEDROCK_MODEL_ID: 'apac.amazon.nova-lite-v1:0'
@@ -152,6 +171,14 @@ Resources:
           COGNITO_CLIENT_ID: !Ref FeastForwardUserPoolClient
           CORS_ORIGINS: 'http://localhost:5173,http://127.0.0.1:5173,https://production.dzfct2jzl5dar.amplifyapp.com'
       Policies:
+        - Statement:
+            - Sid: PickupContactConsent
+              Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:DeleteItem
+              Resource: !GetAtt PickupContactsTable.Arn
         - Statement:
             - Sid: InvokeFeastForwardNovaProfile
               Effect: Allow

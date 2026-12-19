@@ -1,0 +1,167 @@
+/* Polar design system. The existing feature styles provide layout/behavior. */
+@font-face{font-family:FFInter;src:url('/fonts/inter-regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:FFInter;src:url('/fonts/inter-bold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:FFManrope;src:url('/fonts/manrope-regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:FFManrope;src:url('/fonts/manrope-bold.woff') format('woff');font-weight:700;font-display:swap}
+:root{font-family:FFInter,Inter,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;color:#14243b;background:#f3f6fb;--green:#2a527e;--dark:#13243e;--deep:#101c32;--line:#dce5ef;--muted:#53667e;--soft:#eaf1f9;--cream:#f3f6fb;--white:#fff;--lime:#f3ce91;--amber:#e6ad65;--shadow:0 8px 26px rgba(31,57,89,.07);--ink:#14243b;--navy:#101c32;--ice:#eaf1f9;--accent:#2a527e;--gold:#f3ce91}
+body{font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4,.brand,.stat strong,.winterMetrics strong,.forecastKpi strong,.plannerStats strong,.winterWeather strong{font-family:FFManrope,FFInter,system-ui,sans-serif;font-weight:700;letter-spacing:-.03em}
+h1{font-size:clamp(2rem,3.1vw,3.05rem);line-height:1.08;letter-spacing:-.055em}
+h2{font-size:clamp(1.25rem,2.2vw,1.6rem);line-height:1.26}
+h3{font-size:1.1rem}
+small,.stat strong,.scoreBadge,.countdown,.winterRank strong{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font-family:inherit}
+button,a,input,textarea,select{transition:background-color .18s,border-color .18s,box-shadow .18s,color .18s}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #5489cf;outline-offset:3px}
+.primary,.secondary,.bannerButton,.winterCTA{font-size:.86rem;line-height:1.35;font-weight:700;border-radius:9px;min-height:44px;padding:12px 17px}
+.primary{background:#1c3b61;color:white;box-shadow:0 2px 6px #17385c1c}
+.primary:hover:not(:disabled){background:#2c5685;transform:none}
+.secondary{border:1px solid #d2dce9;background:white;color:#284c76}
+.secondary:hover:not(:disabled){background:#eaf2ff;border-color:#acc0d9}
+.bannerButton,.winterCTA{background:var(--gold);color:#172b46;border:1px solid #f7d8a3}
+.bannerButton:hover,.winterCTA:hover{background:#ffe2ad}
+.field{color:#263c56;font-size:.83rem;gap:8px;font-weight:700}
+.field input,.field select,.field textarea,.quickDraft textarea{background:#fff;border:1px solid #d1dce9;border-radius:9px;color:#1a2f4a;font-size:.93rem;font-weight:400;padding:13px;min-height:44px}
+.field input::placeholder,.field textarea::placeholder,.quickDraft textarea::placeholder{color:#718198}
+.field input:focus,.field select:focus,.field textarea:focus,.quickDraft textarea:focus{outline:none;border-color:#608dc2;box-shadow:0 0 0 3px #c2d6f466}
+.check input{accent-color:#335d94}
+.overline{font-size:.68rem;font-weight:700;letter-spacing:.11em;color:#526d91}
+.muted,.hint{color:#53667e}
+.brand{font-size:1.52rem;letter-spacing:-.065em;gap:10px}
+.brandLight{font-weight:400;letter-spacing:-.065em}
+.mark{border-radius:10px;background:#f3ce91;color:#13243e;font-family:FFManrope,sans-serif;font-size:1.7rem}
+.mark span{color:#13243e}
+.dot{background:#50a88b}
+.alert.success{background:#eaf7f1;border-color:#bce5d4;color:#205f47}
+.alert.error{background:#fff2f1;border-color:#f2ccc7;color:#8f3d37}
+/* Public landing: compact editorial navigation and a real winter-relief image. */
+.landing{max-width:1550px;padding:0 clamp(20px,4vw,65px);margin:auto}
+.landingNav{padding:25px 0;min-height:86px}
+.landingNav nav a,.navLink{color:#284c76}.navLink{background:white;border-color:#d2dce9}
+.landingMain{grid-template-columns:minmax(0,1.35fr) minmax(340px,.84fr);gap:22px;min-height:570px;max-height:none}
+.heroVisual{background:#13243e;border-radius:19px;min-height:600px;padding:clamp(27px,3.6vw,52px)}
+.heroVisual>img{object-position:59% center}
+.landing .heroShade{background:linear-gradient(90deg,rgba(9,19,35,.78),rgba(9,19,35,.18) 80%),linear-gradient(0deg,#09172cea,transparent 78%)}
+.heroCopy{max-width:570px;padding-bottom:28px}
+.landing .heroKicker{background:#f3ce91;color:#152640;border-radius:5px;padding:7px 10px;letter-spacing:.12em;font-size:.65rem}
+.heroCopy h1{font-family:FFManrope,FFInter,sans-serif;font-weight:700;color:#fff;font-size:clamp(3rem,5vw,5.2rem);line-height:.99;letter-spacing:-.065em}
+.heroCopy h1 span{color:#f3ce91}
+.heroCopy p{font-size:.99rem;color:#e4edf9;max-width:45ch;line-height:1.63}
+.heroFoot{color:#d9e5f6;border-color:#c2d2e43d;letter-spacing:.01em}
+.heroArrow{color:#f3ce91}
+.authPanel{border-radius:19px;box-shadow:0 6px 24px #1a34580b;padding:clamp(26px,4vw,58px);border-color:#dfe7f1}
+.authHeading h2{font-size:clamp(2rem,3vw,2.75rem);letter-spacing:-.05em}
+.authHeading .overline{color:#647b99;font-size:.69rem}
+.authForm .primary{background:#142944;min-height:48px}
+.authNote .dot{background:#377d68}
+.authLinks button{color:#315582}
+.how{padding:40px 0 33px;gap:28px}
+.howTitle h2{font-family:FFManrope,sans-serif;font-weight:700;letter-spacing:-.04em;font-size:1.7rem}
+.howGrid>div{border-color:#d4deec;padding-left:18px}
+.howGrid h3{font-size:1rem;letter-spacing:-.02em}
+.stepNum{display:none}.howGrid h3{margin-top:0}
+.landingFooter{border-top-color:#dce5ef}
+/* Workspace shell */
+.layout{grid-template-columns:252px minmax(0,1fr)}
+.sidebar{background:linear-gradient(165deg,#111e34 0%,#162a45 100%);padding:27px 16px 21px;gap:18px;box-shadow:none}
+.sidebar .brand{font-size:1.32rem;padding:0 8px}.sidebar .mark{width:37px;height:37px}
+.workspaceLabel{color:#a2b5cd;margin-top:10px;font-size:.67rem;letter-spacing:.13em}
+.profile{border:1px solid #ffffff16;background:#ffffff08;border-radius:12px;padding:12px 10px}
+.profile strong{color:#f2f6fc}.profile small,.sideBottom span{color:#bacbe0}
+.avatar{background:#dbe8f6;color:#223e62;border-radius:9px}
+.sidebar nav{gap:4px}
+.sidebar nav button,.sideBottom button{color:#c5d4e7;font-size:.87rem;font-weight:400;border-radius:8px;padding:11px 10px;min-height:43px}
+.sidebar nav button:hover{background:#ffffff12;color:#fff}
+.sidebar nav button.active{background:#2c4362;color:#fff;font-weight:700;box-shadow:inset 3px 0 #f3ce91}
+.sidebar nav button.active .glyph{color:#f3ce91}
+.glyph{font-size:1.15rem;color:#a9bfdc}
+.sideBottom{border-color:#ffffff1c;padding:14px 7px 0}.sideBottom button{color:#eef4fc;padding:4px 0;min-height:34px}
+.topbar{height:68px;background:#fff;padding:0 clamp(22px,3.6vw,48px);border-color:#dce5ef}
+.breadcrumb{font-size:.83rem;color:#4d6580}
+.topRole{border-radius:8px;background:#edf3fa;color:#2c517c;border-color:#d8e5f3;padding:8px 11px}
+.dashboardBody{padding:30px clamp(22px,3.6vw,48px) 45px;max-width:1540px}
+.dashboardHeader{margin-bottom:26px}.dashboardHeader h1{margin:5px 0 8px}
+.dashboardHeader .primary{background:#1c3b61}
+.welcomeBanner{background:linear-gradient(115deg,#142741,#213d60);border-radius:14px;min-height:230px;box-shadow:0 10px 24px #132c4c10;grid-template-columns:minmax(0,1.28fr) minmax(210px,.86fr)}
+.welcomeBanner>div{padding:28px 30px;gap:13px}
+.bannerLabel{color:#f3ce91;font-size:.67rem}
+.welcomeBanner h2{font-family:FFManrope,sans-serif;font-size:clamp(1.75rem,2.8vw,2.85rem);font-weight:700;line-height:1.1;color:white;letter-spacing:-.045em}
+.welcomeBanner p{color:#d6e2f1;font-size:.88rem;line-height:1.56}
+.welcomeBanner img{object-position:65% 45%;max-height:none}
+.bannerActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;align-items:center}
+.welcomeBanner .bannerActions .bannerButton{margin:0;min-height:40px}
+.winterLink{background:transparent;border:1px solid #c3d3e966;border-radius:8px;padding:9px 12px;color:#f4f7fc;font-weight:700;font-size:.78rem;min-height:40px}
+.winterLink:hover{background:#ffffff17}
+.stats{gap:14px;margin-bottom:26px}
+.stat,.panel,.donation,.empty,.toolbar{border:1px solid #dce5ef;background:#fff;border-radius:12px;box-shadow:0 2px 6px #203c6005}
+.stat{padding:19px 21px;display:flex;flex-direction:column;align-items:flex-start}
+.statIcon{background:#eaf1fb;color:#345b90;width:34px;height:34px;border-radius:8px;margin-bottom:12px}
+.stat>span:not(.statIcon){font-size:.82rem;color:#53667e;font-weight:700;max-width:none}
+.stat small{font-size:.75rem;max-width:none}.stat strong{font-size:2.3rem;color:#162c49}
+.panel,.donation{padding:22px}
+.donation h3{font-size:1.26rem;letter-spacing:-.025em}
+.donationHead{gap:8px}.category{color:#566982}
+.deadline{background:#f0f5fb;border-color:#e0e8f1}.deadline.urgent{background:#fff4df;border-color:#f0d7aa}
+.countdown{color:#35618c}.urgent .countdown{color:#8d4c19}
+.pill{border-radius:6px;background:#eaf0f6;color:#445a72;font-size:.69rem;padding:6px 8px}
+.pill.available{background:#e3edf9;color:#295c91}
+.pill.distributed{background:#e3f2e9;color:#245f45}
+.pill.claimed,.pill.collected{background:#fff0d7;color:#85571a}
+.pill.expired,.pill.cancelled{background:#fae7e3;color:#903e35}
+.foodDot{background:#457b59;border-color:#356646}
+.foodDot.nonveg{background:#b86f51;border-color:#994e37}
+.compat.good{color:#256548}
+.timeline li.complete{color:#2f5e93}
+.timeline li.complete:not([aria-current]):after{background:#7f9ec6}
+.complete .timelineDot{background:#315f93;border-color:#315f93;color:white}
+.timeline li[aria-current] .timelineDot{outline-color:#d6e6fa}
+.scoreBadge,.quickIcon{background:#dfeafa;color:#2b558b}
+.scoreTrack>div,.impactBar>div{background:#7397c6}
+.match,.reviewCard{background:#f4f7fb;border-color:#dce5ef}
+.quickDraft{background:linear-gradient(120deg,#eaf2ff,#f8fbff);border-color:#d2e1f3}
+.formAside,.impactStory{background:#eaf1f9}
+.impactStory h2{font-family:FFManrope,sans-serif;font-weight:700}
+.formSteps li.current>span{background:#e0ebfa;color:#2d5688}
+.formSteps li[aria-current]>span{background:#2a527e;color:white}
+.roleChoice button.selected{background:#eaf2ff;border-color:#4673a6}
+/* Maps, picks, alerts, forecasts all share the same blue surfaces. */
+.geoMapWrap{border-color:#d8e3ef;border-radius:11px}
+.geoMap,.geoMap.leaflet-container{background-color:#e8eff7;background-image:linear-gradient(#d7e3f1 1px,transparent 1px),linear-gradient(90deg,#d7e3f1 1px,transparent 1px)}
+.leaflet-tile-pane{filter:saturate(.68)}
+.mapLegend{color:#53677f}.mapDot.green{background:#2e669a}.mapDot.orange{background:#cb782f}.mapDot.blue{background:#7459b0}.mapDot.base{background:#13243e}
+.mapListing.chosen{border-color:#789ccc;background:#e7f0fc}
+.mapListing:hover,.plannerChoice:hover,.planStop:hover{border-color:#a7bbd4}
+.stopNumber{background:#2d5688}.planTag,.slack{background:#e6eef9;color:#2c527f}.slack.risk{background:#fff0d5;color:#8d4c19}
+.forecastSource button.current{background:#254b77;color:white}.forecastKpi.emphasis,.peakCard{background:#eaf2fc;border-color:#c8daee}
+.historyTrack>div,.actualSwatch,.forecastBar.actual{background:#5681b7}
+.forecastBar.forecast,.predictionSwatch{background:#e2a454}
+.forecastTag{background:#e5effb;color:#2b5280}
+.notificationItem.unread{background:#edf4fd;border-color:#c4d8f0}
+.notificationIcon{background:#e2ecfa;color:#2d5588}.notificationIcon.deadlineIcon{background:#fff0d5;color:#9a551e}
+.notificationBell b,.unreadDot{background:#365f91}
+/* Dedicated winter experience: warmer cinematic feature, quieter data panels. */
+.winterWorkspace{color:#172b46;gap:23px}
+.winterHero{background:#14253e;border-radius:14px;min-height:295px}
+.winterHero>div{padding:34px;background:linear-gradient(130deg,#12233c,#233f62)}
+.winterHero img{object-position:64% center}
+.winterEyebrow{color:#f3ce91}
+.winterHero h2{font-family:FFManrope,sans-serif;letter-spacing:-.05em;color:white;font-size:clamp(2rem,3.8vw,3.15rem)}
+.winterHero p:not(.winterEyebrow){color:#d6e4f4;line-height:1.6}
+.winterCTA{margin-top:14px}
+.winterWeather{background:#e8f0fb;border-color:#d3e1f3;color:#1c3b61;border-radius:12px;padding:23px}
+.winterWeather strong{font-family:FFManrope,sans-serif;letter-spacing:-.045em;color:#1c3b61;font-size:3rem}
+.winterWeather a{color:#315c8e}
+.winterToggle button{background:#fff;border-color:#d0ddeb;color:#2a527e;border-radius:8px}
+.winterToggle button.active{background:#1c3b61;color:#fff}
+.winterMetrics .panel{padding:19px}
+.winterMetrics strong{color:#1c3b61;font-size:2rem}
+.winterMetrics span{color:#53667e}
+.winterRank{border-color:#dce5ef}
+.winterRank strong{font-family:FFManrope,sans-serif;color:#315d92}
+.winterRank p,.winterRank small,.winterRank span{color:#53667e}
+.winterEvents>div{border-color:#dce5ef}.winterEvents time{background:#fff0d6;color:#835821}
+@media(min-width:801px){.sidebar nav{overflow-y:auto;min-height:0;scrollbar-width:thin}.sideBottom{flex-shrink:0}}
+@media(max-width:1050px){.layout{grid-template-columns:224px minmax(0,1fr)}.sidebar{padding:22px 12px}.landingMain{grid-template-columns:minmax(0,1fr) minmax(320px,.88fr)}.heroVisual{min-height:575px}.heroCopy h1{font-size:clamp(2.8rem,6vw,4.3rem)}.stat{padding:16px}.dashboardBody{padding:25px 23px 40px}}
+@media(max-width:800px){.landing{padding:0 15px}.landingNav{min-height:64px;padding:14px 0}.landingMain{grid-template-columns:1fr;gap:15px;min-height:0}.heroVisual{min-height:430px;border-radius:14px;padding:28px}.heroCopy{padding-bottom:13px}.heroCopy h1{font-size:clamp(3rem,9vw,4.5rem)}.heroCopy p{font-size:.88rem}.authPanel{border-radius:14px;padding:29px 23px}.how{gap:19px;padding:30px 0}.layout{display:block}.sidebar{padding:15px 15px 10px;gap:10px}.sidebar .brand{padding:0}.sidebar .profile{padding:7px;border:0;background:transparent}.sidebar nav{flex-direction:row;gap:5px;overflow:auto;padding-bottom:3px}.sidebar nav button{font-size:.78rem;padding:8px;min-height:38px}.sidebar nav button.active{box-shadow:inset 0 -2px #f3ce91}.sideBottom{padding:0}.topbar{height:56px;padding:0 16px}.dashboardBody{padding:23px 16px}.dashboardHeader{margin-bottom:20px}.welcomeBanner{grid-template-columns:1.2fr .8fr}.welcomeBanner>div{padding:21px}.stats{gap:9px}.stat strong{font-size:1.85rem}.stat{padding:15px}.winterMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.winterHero{grid-template-columns:1fr}.winterHero>div{padding:26px}.winterHero img{min-height:0;height:165px}.winterWeather{grid-template-columns:1fr}.panel,.donation{padding:18px}}
+@media(max-width:480px){.heroVisual{min-height:400px;padding:23px}.heroCopy h1{font-size:clamp(2.55rem,11vw,3.6rem)}.heroCopy p{max-width:31ch}.landing .heroKicker{font-size:.62rem}.welcomeBanner{grid-template-columns:1fr}.welcomeBanner img{max-height:158px;order:-1}.welcomeBanner>div{padding:19px}.dashboardHeader h1{font-size:2rem}.stat{padding:13px}.stat strong{font-size:1.75rem}.topRole{font-size:.65rem;padding:6px}.breadcrumb{font-size:.75rem}.winterHero h2{font-size:2.25rem}.winterWeather{padding:18px}.winterMetrics .panel{padding:16px}.winterMetrics strong{font-size:1.7rem}.winterToggle{width:100%}.winterToggle button{flex:1 1 auto}.winterRank strong{font-size:1.35rem}.winterControls{align-items:flex-start}.listHead{align-items:flex-start}.listHead .secondary{min-height:36px}.howGrid>div{padding-left:12px}.heroFoot{gap:9px}.formPanel{padding:18px}.stat>span:not(.statIcon){font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

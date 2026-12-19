@@ -1,12 +1,12 @@
-.locationPicker{border:1px solid #dce4df;background:#f9fbf8;border-radius:14px;padding:16px;margin:12px 0 20px;min-width:0}
+.locationPicker{border:1px solid #dadfe6;background:#f8f9fb;border-radius:14px;padding:16px;margin:12px 0 20px;min-width:0}
 .locationActions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .locationActions button{flex:1 1 auto}
-.locationStatus{font-size:.87rem;color:#31574a;margin:8px 0}
-.locationResults{list-style:none;padding:0;margin:8px 0;border:1px solid #dce4df;border-radius:10px;background:white;overflow:hidden}
-.locationResults li+li{border-top:1px solid #dce4df}
-.locationResults button{border:0;background:transparent;display:block;padding:12px;width:100%;text-align:left;cursor:pointer;color:#214a37}
-.locationResults button:hover,.locationResults button:focus-visible{background:#e7f0e8}
+.locationStatus{font-size:.87rem;color:#2d415b;margin:8px 0}
+.locationResults{list-style:none;padding:0;margin:8px 0;border:1px solid #dadfe6;border-radius:10px;background:white;overflow:hidden}
+.locationResults li+li{border-top:1px solid #dadfe6}
+.locationResults button{border:0;background:transparent;display:block;padding:12px;width:100%;text-align:left;cursor:pointer;color:#1f324c}
+.locationResults button:hover,.locationResults button:focus-visible{background:#e6ebf1}
 .locationSummary{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.85rem;flex-wrap:wrap;margin:10px 0}
-.locationSummary button{color:#31574a;font-size:.85rem;text-decoration:underline}
+.locationSummary button{color:#2d415b;font-size:.85rem;text-decoration:underline}
 .organisationForm h3{margin:14px 0 6px}
 .profilePanel{max-width:800px}
